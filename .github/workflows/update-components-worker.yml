@@ -9,7 +9,7 @@ on:
         type: string
         default: develop
       rebuild_unchanged:
-        description: Build even when the automation candidate is unchanged
+        description: Retry an unchanged candidate without a successful or active Build
         type: boolean
         default: false
       dry_run:
@@ -268,12 +268,14 @@ jobs:
           echo "::add-mask::${GIT_CONFIG_VALUE_1}"
           bash _component-updater/scripts/refresh_daily_branch.sh
 
-      - name: Rebuild unchanged scheduled candidate
+      - name: Retry unbuilt or failed unchanged candidate
         if: ${{ !inputs.dry_run && inputs.rebuild_unchanged && steps.refresh.outputs.changed == 'false' }}
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           DAILY_BRANCH: ${{ inputs.channel == 'master' && 'daily-master' || 'daily' }}
-        run: gh workflow run build.yml --repo "${GITHUB_REPOSITORY}" --ref "${DAILY_BRANCH}"
+        run: |
+          python3 _component-updater/scripts/retry_component_build.py \
+            --repo "${GITHUB_REPOSITORY}" --branch "${DAILY_BRANCH}" >> "${GITHUB_STEP_SUMMARY}"
 
       - name: Report no changes
         if: steps.merge.outputs.changed != 'true'
