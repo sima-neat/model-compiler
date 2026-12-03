@@ -178,30 +178,12 @@ def main() -> int:
         checksums[name] = sha256_file(f)
         total_download_bytes += f.stat().st_size
 
-    # Install unzip before the first extraction: the archived installer, which
-    # handles the other system packages, can run only after it.
-    apt_get = "env DEBIAN_FRONTEND=noninteractive apt-get"
+    # Extract with Python's zipfile: the archived installer needs python3 anyway, and
+    # this avoids a system unzip that users without root could not install.
     install_script = (
-        "if ! command -v unzip >/dev/null 2>&1; then "
-        "if ! command -v apt-get >/dev/null 2>&1; then "
-        "echo 'Model Compiler needs unzip. Install it with your package manager, then rerun the installation.' >&2; "
-        "exit 1; "
-        "elif [ \"$(id -u)\" -eq 0 ]; then "
-        "echo 'Installing required system package: unzip' >&2; "
-        f"{{ {apt_get} update && {apt_get} install -y unzip; }} || exit 1; "
-        "elif command -v sudo >/dev/null 2>&1 && sudo -n true >/dev/null 2>&1; then "
-        "echo 'Installing required system package: unzip' >&2; "
-        f"{{ sudo -n {apt_get} update && sudo -n {apt_get} install -y unzip; }} || exit 1; "
-        "else "
-        "echo 'Model Compiler needs unzip, and this user cannot install it without a password prompt. Install it with:' >&2; "
-        "echo '  sudo apt-get update && sudo apt-get install -y unzip' >&2; "
-        "echo 'Then rerun the Model Compiler installation.' >&2; "
-        "exit 1; "
-        "fi; "
-        "fi && "
         "bundle_dir=$(mktemp -d) && "
         "trap 'rm -rf \"$bundle_dir\"' EXIT && "
-        f"unzip -oq {shlex.quote(archive_name)} -d \"$bundle_dir\" && "
+        f"python3 -m zipfile -e {shlex.quote(archive_name)} \"$bundle_dir\" && "
         f"bash \"$bundle_dir\"/{shlex.quote(installer.name)}"
     )
     post_message = (
