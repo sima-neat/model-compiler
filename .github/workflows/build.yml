@@ -202,7 +202,9 @@ jobs:
               f"unzip -oq {archive_name} -d \"$bundle_dir\" && "
               "bash \"$bundle_dir\"/install_modelsdk_wheels.sh"
           )
-          if script != expected:
+          # The script first ensures unzip is installed, then extracts and runs the installer.
+          unzip_guard = script[: -len(expected)] if script.endswith(expected) else ""
+          if not unzip_guard.startswith("if ! command -v unzip ") or not unzip_guard.endswith(" && "):
               raise SystemExit(f"Unexpected installation script: {script!r}")
           offline_script = offline_metadata.get("installation", {}).get("script", "")
           if f"bash ./install_modelsdk_wheels.sh" not in offline_script:
