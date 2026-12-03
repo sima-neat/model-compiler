@@ -63,9 +63,13 @@ fi""")
             write_tool(self.bin, "sudo", '[ "$1" = -n ] && shift; exec "$@"')
         elif sudo == "password":
             write_tool(self.bin, "sudo", "echo 'sudo: a password is required' >&2; exit 1")
+        env = {"PATH": str(self.bin)}
+        # A CI Python (e.g. setup-python) finds libpython only through LD_LIBRARY_PATH.
+        if "LD_LIBRARY_PATH" in os.environ:
+            env["LD_LIBRARY_PATH"] = os.environ["LD_LIBRARY_PATH"]
         return subprocess.run(
             [str(self.bin / "bash"), "-c", self.script],
-            cwd=self.workdir, env={"PATH": str(self.bin)}, capture_output=True, text=True,
+            cwd=self.workdir, env=env, capture_output=True, text=True,
         )
 
     def apt_calls(self):
