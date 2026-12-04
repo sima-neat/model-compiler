@@ -199,7 +199,7 @@ jobs:
           script = metadata.get("installation", {}).get("script", "")
           expected = (
               "bundle_dir=$(mktemp -d) && trap 'rm -rf \"$bundle_dir\"' EXIT && "
-              f"unzip -oq {archive_name} -d \"$bundle_dir\" && "
+              f"python3 -m zipfile -e {archive_name} \"$bundle_dir\" && "
               "bash \"$bundle_dir\"/install_modelsdk_wheels.sh"
           )
           if script != expected:
