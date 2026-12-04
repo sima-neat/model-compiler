@@ -309,7 +309,9 @@ class ModelProcessor:
             calibration_data=calib_data,
             quantization_config=quant_config,
             model_name=model_basename,
-            log_level=logging.INFO
+            log_level=logging.INFO,
+            # Pass the option only when set, so the default call stays as before.
+            **({"type_conversions_on_mla": True} if self.args.type_conversions_on_mla else {}),
         )
 
         if self.args.analyse_error:
@@ -421,6 +423,14 @@ def main():
 
     # Advanced SDK Tweaks
     parser.add_argument("--batch_size", type=int, default=1, help="Compilation batch size")
+    parser.add_argument(
+        "--type-conversions-on-mla",
+        action="store_true",
+        help=(
+            "Quantize float32 inputs and dequantize outputs on the MLA instead of the EV74. "
+            "Only for a model whose application sends float32 tensors with no Neat preprocessing or box decoding"
+        ),
+    )
 
     args = parser.parse_args()
     processor = ModelProcessor(args)
