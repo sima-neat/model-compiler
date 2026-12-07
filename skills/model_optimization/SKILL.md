@@ -1,6 +1,6 @@
 ---
 name: sima-model-optimization
-description: Speed up or shrink ONNX models that already run on the SiMa MLA (Modalix) with output-preserving graph rewrites, such as fusing separate Q, K and V MatMuls (or other parallel projections) into one wider projection, folding Transpose/Reshape chains, DepthToSpace for reshape shuffles, precomputing timestep embeddings and moving large embedding or codebook tables to the host, keeping BoxDecode outputs intact. Says when each rewrite is safe and how to show outputs are unchanged. Use when the user wants lower latency, higher FPS or less memory with identical outputs, asks whether such a rewrite is safe, or compiler evidence shows a bottleneck, even before the ONNX is shared. Not for unsupported operators, attribute limits or BoxDecode adaptation (use `sima-model-surgery`); a plain quantize-and-compile (use `sima-model-quantize-compile`); app or pipeline tuning (use `neat-application-builder`).
+description: Speed up or shrink an ONNX model that already compiles for the SiMa MLA with output-preserving rewrites: Q/K/V projection fusion, Transpose/Reshape folding, host lookup tables. Not for unsupported operators.
 ---
 
 # Optimize Models for SiMa MLA
@@ -9,6 +9,13 @@ Use this skill when performance optimization is requested or compiler evidence
 identifies a relevant bottleneck. Do not invoke it solely because a customer
 asked to compile a model. Use the `sima-model-surgery` skill for
 incompatibilities or BoxDecode output contracts.
+
+The rewrites keep outputs identical: fusing separate Q, K and V MatMuls (or
+other parallel projections) into one wider projection, folding Transpose/Reshape
+chains, DepthToSpace for reshape shuffles, precomputing timestep embeddings, and
+moving large embedding or codebook tables to the host, with BoxDecode outputs
+left intact. A plain quantize-and-compile belongs to `sima-model-quantize-compile`
+and app or pipeline tuning to `neat-application-builder`.
 
 ## Compatibility Evidence
 

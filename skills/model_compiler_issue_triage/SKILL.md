@@ -1,6 +1,6 @@
 ---
 name: sima-model-compiler-issue-triage
-description: Triage Model Compiler problem reports (GitHub issues, support tickets or a teammate's failure report) about install, offline packages, CI or publishing, dependency conflicts, smoke tests, model surgery, or quantize and compile failures, by classifying the area and naming the minimum missing evidence to ask for. Use when someone reports a Model Compiler failure or asks which details to collect about one, even before logs or commands are shared. Not for LLM or VLM compile failures with LLiMa (use `sima-llima-compile-run`), running the compile itself (use `sima-model-quantize-compile`) or auditing or rewriting a model's operators (use `sima-model-surgery`).
+description: Triage Model Compiler problem reports or GitHub issues: classify the area and name the missing evidence to ask for. Not for LLiMa failures or running a compile.
 ---
 
 # Model Compiler Issue Triage
@@ -16,6 +16,9 @@ Use this skill to classify model-compiler issues, identify the minimum missing e
 - GitHub Actions packaging, smoke tests, or publication fail.
 - pip dependency resolution fails for the model compiler package.
 - Quantization, model surgery, or compile reports need first-pass triage.
+- Someone asks which details to collect about a failure, even before logs or commands are shared.
+
+Not for LLM or VLM compile failures with LLiMa (`sima-llima-compile-run`), running the compile itself (`sima-model-quantize-compile`), or auditing or rewriting a model's operators (`sima-model-surgery`).
 
 ## Workflow
 
