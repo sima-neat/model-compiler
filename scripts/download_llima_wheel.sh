@@ -149,7 +149,9 @@ PY
       exit 1
     fi
     REF="$(current_model_compiler_ref)"
-    if [[ -z "$REF" || "$REF" == "HEAD" ]]; then
+    if [[ "$REF" == "daily-master" ]]; then
+      REF="main"
+    elif [[ -z "$REF" || "$REF" == "HEAD" ]]; then
       echo "Could not determine the Model Compiler branch for LLiMa snap policy; using develop." >&2
       REF="develop"
     fi

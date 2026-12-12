@@ -215,14 +215,26 @@ class DownloadLlimaWheelTests(unittest.TestCase):
         )["sima_lmm"]
         self.assertEqual(provenance["requested-ref"], "feature/topic")
 
-    def test_snap_feature_branch_falls_back_to_develop(self):
-        manifest = {
-            "python-packages": [
-                {"name": "sima_lmm[sdk]", "vulcan": {"policy": "snap"}}
-            ]
-        }
+    def test_daily_master_snap_uses_only_main(self) -> None:
+        manifest = {"python-packages": [{"name": "sima_lmm[sdk]", "vulcan": {"policy": "snap"}}]}
 
-        for branch in ("feature/missing", "release-tagged-compiler-squashfs"):
+        for fail_target, expected_status in ((None, 0), ("llima/compiler@main", 1)):
+            with self.subTest(fail_target=fail_target):
+                result, _ = self.run_helper(
+                    manifest,
+                    wheel_versions=["0.6.2+main.4ff260376f9c"],
+                    github_ref_name="daily-master",
+                    github_ref_type="branch",
+                    fail_target=fail_target,
+                )
+
+                self.assertEqual(self.cli_targets(), ["llima/compiler@main"])
+                self.assertEqual(result.returncode, expected_status, result.stderr)
+
+    def test_snap_falls_back_to_develop(self) -> None:
+        manifest = {"python-packages": [{"name": "sima_lmm[sdk]", "vulcan": {"policy": "snap"}}]}
+
+        for branch in ("daily", "feature/missing", "release-tagged-compiler-squashfs"):
             with self.subTest(branch=branch):
                 result, output_dir = self.run_helper(
                     manifest,

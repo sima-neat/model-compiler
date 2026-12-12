@@ -162,8 +162,8 @@ PR builds exercise the 3.0 master components. `daily` explicitly applies
 `scripts/component-policy-develop.json`; `daily-master` applies
 `scripts/component-policy-master.json`. Both policies are checked in and reviewed.
 Both branches use build scripts from `develop`. Master selects master artifacts
-for all ten managed Python components and the MLA toolchain; third-party pins
-and the existing LLiMa snap policy remain unchanged. Missing compatible master
+for all ten managed Python components and the MLA toolchain. Third-party pins
+stay unchanged. The build selects LLiMa separately. Missing compatible master
 artifacts fail the update instead of publishing mixed develop/master pins.
 Both channel policies must cover the same managed components as the manifest.
 
@@ -248,10 +248,10 @@ has a release tag such as `v1.0.0`, the generated `metadata.json` uses
 `sdk_version.neat+branch.git-short-hash`. Pass `--bundle-version` to override
 this behavior.
 
-The LLiMa Vulcan entry uses `policy: snap` for development builds. It resolves
-the latest artifact from the matching Model Compiler branch. A feature branch
-without a matching LLiMa artifact falls back to `develop`; `develop`, `main`,
-and release branches fail instead of crossing channels.
+With `policy: snap`, `daily-master` uses the latest LLiMa `main` wheel and
+fails if it is unavailable. Other builds request the matching LLiMa branch.
+If that download fails, `daily` and feature branches retry on `develop`.
+The `develop`, `main`, and release branches have no fallback.
 
 The Release workflow requires the intended LLiMa version and replaces snap
 policy on the Model Compiler release branch with a commit-qualified ref such as
