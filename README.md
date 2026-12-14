@@ -107,7 +107,7 @@ resource-constrained machines.
 ### Automated component updates
 
 `Daily Component Update` checks `daily` every four hours (00:17, 04:17, 08:17,
-12:17, 16:17, and 20:17 UTC). `Daily Master Component Update` checks and builds
+12:17, 16:17, and 20:17 UTC). `Daily Master Component Update` checks
 `daily-master` every six hours (00:17, 06:17, 12:17, and 18:17 UTC).
 Both use `develop`'s `scripts/source.json`.
 A small `Daily Component Update` wrapper on the default branch calls the
@@ -174,8 +174,13 @@ Neither opens a PR back to `develop`; promote desired pins through a separately
 reviewed change when needed. New `develop` code reaches both branches on the next
 scan, so merging daily pins is unnecessary. Build notifications identify the
 channel. An unchanged `daily` candidate does not trigger another build.
-The six-hour master workflow explicitly dispatches Build for an unchanged
-`daily-master` candidate; changed candidates trigger Build through their push.
+The six-hour master workflow retries an unchanged `daily-master` candidate only
+when that exact branch and commit have no successful or active Build. This avoids
+repackaging and republishing the same compiler artifacts into new S3 versions
+after a successful Build, while retrying failed or missing builds. Build-history
+errors stop the retry rather than dispatching blindly. Changed candidates trigger
+Build through their push. An operator can still dispatch Build directly to
+deliberately rebuild a successful candidate.
 Slack uses the saved upstream report when available. Without it, the notification
 compares the exact candidate and its parent manifests, reports version changes
 or verified no changes, and identifies missing upstream commit evidence.

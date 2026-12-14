@@ -178,10 +178,12 @@ def main() -> int:
         checksums[name] = sha256_file(f)
         total_download_bytes += f.stat().st_size
 
+    # Extract with Python's zipfile: the archived installer needs python3 anyway, and
+    # this avoids a system unzip that users without root could not install.
     install_script = (
         "bundle_dir=$(mktemp -d) && "
         "trap 'rm -rf \"$bundle_dir\"' EXIT && "
-        f"unzip -oq {shlex.quote(archive_name)} -d \"$bundle_dir\" && "
+        f"python3 -m zipfile -e {shlex.quote(archive_name)} \"$bundle_dir\" && "
         f"bash \"$bundle_dir\"/{shlex.quote(installer.name)}"
     )
     post_message = (
