@@ -130,7 +130,14 @@ Exact versions remain the build inputs. The optional
 }
 ```
 
-The scanner chooses the greatest numeric build suffix in that exact prefix.
+For Python components the scanner chooses the most recently started Jenkins
+build in that exact prefix, not the greatest build number. Several Jenkins jobs
+can publish into the same prefix with independent counters, and a counter can
+restart, so numbers are not comparable. Wheels that record a different job than
+the component's `upstream.jenkins-job` are ignored, as are sandbox uploads. A pin that is no longer published and has no
+trusted replacement is kept and listed under "Unavailable pins" in the run
+summary, because builds that need it will fail until it is republished or
+repinned.
 A prefix may differ from the current pin, explicitly authorizing the initial
 base/channel transition. Subsequent runs advance only within that prefix.
 Editing an exact pin does not change the configured prefix. Different components

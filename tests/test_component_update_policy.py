@@ -89,9 +89,9 @@ class PolicyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             source = Path(temp)/'source.json'; source.write_text(json.dumps(self.source()))
             output = Path(temp)/'scan.json'
-            with patch.object(M, 'python_index_versions', return_value=[
-                '3.0.0.dev0+develop.102', '3.0.0.dev0+develop.101', '3.0.0.dev0+develop.100',
-            ]), patch.object(M, 'wheel_is_available', side_effect=[False, True]) as check:
+            builds = {f'3.0.0.dev0+develop.{n}': M.PublishedBuild(f'3.0.0.dev0+develop.{n}', n, True)
+                      for n in (100, 101, 102)}
+            with patch.object(M, 'published_python_builds', return_value=builds), patch.object(M, 'wheel_is_available', side_effect=[False, True]) as check:
                 M.scan(source, target_arch='aarch64', output=output,
                        index_url='https://example.invalid/simple', artifactory_url='https://example.invalid',
                        max_candidates=0, newest_only=True)
