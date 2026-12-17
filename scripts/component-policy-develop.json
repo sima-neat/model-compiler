@@ -27,9 +27,6 @@
     "sima-mlc": {
       "version-prefix": "3.0.0.dev0+develop."
     },
-    "mppe": {
-      "version-prefix": "1.1.2.dev0+develop."
-    },
     "sima-tvm": {
       "version-prefix": "1.4.0.dev0+develop."
     },
