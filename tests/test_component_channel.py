@@ -11,6 +11,10 @@ import component_channel as C
 import update_component_versions as U
 from update_component_versions import UpdateError
 
+# mppe has develop and release builds but no master ones, and release builds
+# can lag behind, so the master channel follows its develop builds (#204).
+DEVELOP_ON_MASTER = {'mppe'}
+
 
 class ChannelTests(unittest.TestCase):
     def source(self):
@@ -36,7 +40,10 @@ class ChannelTests(unittest.TestCase):
         for section, entries in doc['component-updates'].items():
             for name, entry in entries.items():
                 self.assertEqual(entry['upstream'], source['component-updates'][section][name]['upstream'])
-                self.assertNotIn('develop', entry['version-prefix'])
+                if name in DEVELOP_ON_MASTER:
+                    self.assertTrue(entry['version-prefix'].endswith('+develop.'))
+                else:
+                    self.assertNotIn('develop', entry['version-prefix'])
         C.validate(doc)
         doc["dependency_overrides"]["sima-utils"] = "3.0.0.dev0+develop.138"
         with self.assertRaisesRegex(UpdateError, 'mixed channel'):

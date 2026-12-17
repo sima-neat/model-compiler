@@ -105,14 +105,14 @@
           "bitbucket-repository": "sima-ai/n2a_compiler"
         }
       },
-      "sima-mppe": {
-        "version-prefix": "2.1.0.dev0+develop.",
+      "mppe": {
+        "version-prefix": "1.1.2.dev0+develop.",
         "upstream": {
           "jenkins-job": [
             "sima-ai",
-            "mppe"
+            "arch-sima-sim"
           ],
-          "bitbucket-repository": "sima-ai/mppe"
+          "bitbucket-repository": "sima-ai/arch-sima-sim"
         }
       },
       "sima-tvm": {
@@ -154,7 +154,7 @@
     "sima-frontend": "3.0.0.dev0+develop.2417",
     "sima-ml-kernels": "3.0.0.dev0+develop.279",
     "sima-mlc": "3.0.0.dev0+develop.1474",
-    "sima-mppe": "2.1.0.dev0+develop.96",
+    "mppe": "1.1.2.dev0+develop.3",
     "sima-tvm": "1.4.0.dev0+develop.102",
     "sima-utils": "3.0.0.dev0+develop.142"
   },
@@ -222,8 +222,8 @@
       "version": "2.1.3.dev0+develop.128"
     },
     {
-      "name": "sima-mppe",
-      "version": "2.1.0.dev0+develop.96"
+      "name": "mppe",
+      "version": "1.1.2.dev0+develop.3"
     },
     {
       "name": "onnxoptimizer",

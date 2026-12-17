@@ -426,7 +426,7 @@ def newer_python_builds(
 
     Build numbers are not comparable across Jenkins jobs or counter resets, so
     start time decides. A pin that is outside the family (a channel transition),
-    no longer published, or from an untrusted publisher gives no lower bound.
+    without a compatible wheel, or from an untrusted publisher gives no lower bound.
     """
     pin = builds.get(component.current)
     candidates = [
@@ -633,15 +633,15 @@ def scan(
         if pin_missing and available:
             print(
                 f"::warning title=Replaced unavailable component pin::[{target_arch}] {component.name} "
-                f"{component.current} is no longer published; {available[0]} replaces it, but whether "
+                f"{component.current} has no compatible {target_arch} wheel; {available[0]} replaces it, but whether "
                 "that build is newer cannot be verified, so it may be a downgrade.",
                 flush=True,
             )
         if pin_missing and not available:
             print(
                 f"::warning title=Unavailable component pin::[{target_arch}] {component.name} "
-                f"{component.current} is no longer published and has no trusted replacement; "
-                "builds that need it will fail until it is republished or repinned.",
+                f"{component.current} has no compatible {target_arch} wheel and no trusted replacement; "
+                "builds that need it will fail until one is published or the pin changes.",
                 flush=True,
             )
 
@@ -931,8 +931,9 @@ def merge(
     })
     if unavailable:
         lines.extend(["", "### Unavailable pins", "",
-                      "These pinned versions are no longer published and have no trusted "
-                      "replacement. Builds that need them will fail until they are republished or repinned.", ""])
+                      "These pinned versions have no compatible wheel for the listed architecture "
+                      "(never published or since deleted) and no trusted replacement. Builds that "
+                      "need them will fail until one is published or the pin changes.", ""])
         lines.extend(f"- `{name}` `{current}` ({arch})" for name, current, arch in unavailable)
     replaced = sorted({
         (components[component_id].name, components[component_id].current, updates[component_id])
@@ -942,7 +943,7 @@ def merge(
     })
     if replaced:
         lines.extend(["", "### Replaced unavailable pins", "",
-                      "These pinned versions are no longer published, so the newest trusted build "
+                      "These pinned versions have no compatible wheel, so the newest trusted build "
                       "replaced them. Their start time is unknown, so the replacement may be older "
                       "than the pin it replaces.", ""])
         lines.extend(f"- `{name}` `{current}` → `{new}`" for name, current, new in replaced)

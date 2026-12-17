@@ -136,11 +136,12 @@ can publish into the same prefix with independent counters, and a counter can
 restart, so numbers are not comparable. Wheels that record a different job than
 the component's `upstream.jenkins-job` are ignored, as are sandbox uploads.
 
-If a pinned version is no longer published, the newest trusted build replaces
+If a pinned version has no compatible wheel for an architecture, because it was
+never published for it or has since been deleted, the newest trusted build replaces
 it and is listed under "Replaced unavailable pins" in the run summary. The old
 pin's start time is unknown, so the replacement may be a downgrade. With no
 trusted replacement, the pin is kept and listed under "Unavailable pins",
-because builds that need it will fail until it is republished or repinned.
+because builds that need it will fail until one is published or the pin changes.
 
 A prefix may differ from the current pin, explicitly authorizing the initial
 base/channel transition. Subsequent runs advance only within that prefix.
@@ -173,7 +174,9 @@ PR builds exercise the 3.0 master components. `daily` explicitly applies
 `scripts/component-policy-develop.json`; `daily-master` applies
 `scripts/component-policy-master.json`. Both policies are checked in and reviewed.
 Both branches use build scripts from `develop`. Master selects master artifacts
-for all ten managed Python components and the MLA toolchain; third-party pins
+for nine of the ten managed Python components and the MLA toolchain. `mppe` has
+no master builds and its release builds can lag behind, so both channels use its
+`develop` builds. Third-party pins
 and the existing LLiMa snap policy remain unchanged. Missing compatible master
 artifacts fail the update instead of publishing mixed develop/master pins.
 Both channel policies must cover the same managed components as the manifest.
