@@ -630,6 +630,13 @@ def scan(
             f"newest-compatible={newest}",
             flush=True,
         )
+        if pin_missing and available:
+            print(
+                f"::warning title=Replaced unavailable component pin::[{target_arch}] {component.name} "
+                f"{component.current} is no longer published; {available[0]} replaces it, but whether "
+                "that build is newer cannot be verified, so it may be a downgrade.",
+                flush=True,
+            )
         if pin_missing and not available:
             print(
                 f"::warning title=Unavailable component pin::[{target_arch}] {component.name} "
@@ -927,6 +934,18 @@ def merge(
                       "These pinned versions are no longer published and have no trusted "
                       "replacement. Builds that need them will fail until they are republished or repinned.", ""])
         lines.extend(f"- `{name}` `{current}` ({arch})" for name, current, arch in unavailable)
+    replaced = sorted({
+        (components[component_id].name, components[component_id].current, updates[component_id])
+        for report in reports
+        for component_id, entry in report["components"].items()
+        if entry.get("pin_missing") and component_id in updates
+    })
+    if replaced:
+        lines.extend(["", "### Replaced unavailable pins", "",
+                      "These pinned versions are no longer published, so the newest trusted build "
+                      "replaced them. Their start time is unknown, so the replacement may be older "
+                      "than the pin it replaces.", ""])
+        lines.extend(f"- `{name}` `{current}` → `{new}`" for name, current, new in replaced)
     summary.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return bool(updates)
 

@@ -60,7 +60,18 @@ class BuildOrderTests(unittest.TestCase):
         self.assertEqual(self.resolve(96, [wheel(95, 1), wheel(96, 2), wheel(1, 3), wheel(2, 4)])[0], 2)
 
     def test_counter_reset_with_deleted_pin(self):
-        self.assertEqual(self.resolve(96, [wheel(1, 3), wheel(2, 4)])[0], 2)
+        build, summary = self.resolve(96, [wheel(1, 3), wheel(2, 4)])
+        self.assertEqual(build, 2)
+        self.assertIn(f'`{PREFIX}96` → `{PREFIX}2`', summary)
+
+    def test_replacing_deleted_pin_with_older_build_is_reported(self):
+        build, summary = self.resolve(96, [wheel(94, 1), wheel(95, 2)])
+        self.assertEqual(build, 95)
+        self.assertIn('Replaced unavailable pins', summary)
+        self.assertIn('may be older', summary)
+
+    def test_ordinary_update_reports_no_replacement(self):
+        self.assertNotIn('Replaced unavailable pins', self.resolve(96, [wheel(96, 1), wheel(97, 2)])[1])
 
     def test_older_builds_are_not_updates(self):
         self.assertIsNone(self.resolve(2, [wheel(95, 1), wheel(96, 2), wheel(2, 4)])[0])
