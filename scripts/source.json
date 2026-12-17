@@ -55,16 +55,6 @@
           "bitbucket-repository": "sima-ai/swml-neural-compressor"
         }
       },
-      "sima-accelerator-mode": {
-        "version-prefix": "2.1.3.dev0+develop.",
-        "upstream": {
-          "jenkins-job": [
-            "sima-ai",
-            "devkit-inference-examples"
-          ],
-          "bitbucket-repository": "sima-ai/devkit-inference-examples"
-        }
-      },
       "sima-ev-transforms": {
         "version-prefix": "3.0.0.dev0+develop.",
         "upstream": {
@@ -139,7 +129,6 @@
     "scipy": "1.14.1",
     "mpk-parser": "2.1.3.dev0+develop.128",
     "neural-compressor": "2.0.0.dev0+develop.13",
-    "sima-accelerator-mode": "2.1.3.dev0+develop.88",
     "sima-ev-transforms": "3.0.0.dev0+develop.67",
     "sima-frontend": "3.0.0.dev0+develop.2417",
     "sima-ml-kernels": "3.0.0.dev0+develop.279",

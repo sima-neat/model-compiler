@@ -103,7 +103,7 @@ class ChangesTests(unittest.TestCase):
 
     def test_all_current_components_have_valid_mapping(self):
         doc = json.loads((ROOT/'scripts/source.json').read_text())
-        self.assertEqual(sum(len(g) for g in doc['component-updates'].values()), 10)
+        self.assertEqual(sum(len(g) for g in doc['component-updates'].values()), 9)
         for group in doc['component-updates'].values():
             for policy in group.values():
                 self.assertTrue(U.job_url(policy['upstream'], 'develop').startswith(U.JENKINS))

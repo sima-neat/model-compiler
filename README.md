@@ -152,7 +152,7 @@ URL/file-pinned packages are excluded. Conflicting duplicate pins are rejected.
 
 Only listed components are managed when the block is present; an empty block
 manages none. Older manifests without the block retain pin-derived discovery.
-The supplied policy manages nine Python packages and the MLA toolchain. Moving
+The supplied policy manages eight Python packages and the MLA toolchain. Moving
 LLiMa snap references are not included. MLA uses `version-prefix` for the release
 and `channel` for the branch: `v3.0.0-` plus `develop` matches
 `v3.0.0-3609-develop.453`. Discovery orders the numeric revision first, then the
@@ -174,7 +174,7 @@ PR builds exercise the 3.0 master components. `daily` explicitly applies
 `scripts/component-policy-develop.json`; `daily-master` applies
 `scripts/component-policy-master.json`. Both policies are checked in and reviewed.
 Both branches use build scripts from `develop`. Master selects master artifacts
-for all nine managed Python components and the MLA toolchain; third-party pins
+for all eight managed Python components and the MLA toolchain; third-party pins
 and the existing LLiMa snap policy remain unchanged. Missing compatible master
 artifacts fail the update instead of publishing mixed develop/master pins.
 Both channel policies must cover the same managed components as the manifest.
