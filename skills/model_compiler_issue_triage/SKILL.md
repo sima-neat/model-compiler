@@ -1,6 +1,6 @@
 ---
 name: sima-model-compiler-issue-triage
-description: Triage Model Compiler problem reports or GitHub issues: classify the area and name the missing evidence to ask for. Not for LLiMa failures or running a compile.
+description: Triage Model Compiler problem reports or GitHub issues by classifying the area and naming the missing evidence to ask for. Not for LLiMa failures or running a compile.
 ---
 
 # Model Compiler Issue Triage

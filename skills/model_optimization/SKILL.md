@@ -1,6 +1,6 @@
 ---
 name: sima-model-optimization
-description: Speed up or shrink an ONNX model that already compiles for the SiMa MLA with output-preserving rewrites: Q/K/V projection fusion, Transpose/Reshape folding, host lookup tables. Not for unsupported operators.
+description: Speed up or shrink an ONNX model that already compiles for the SiMa MLA with output-preserving rewrites such as Q/K/V projection fusion, Transpose/Reshape folding and host lookup tables. Not for unsupported operators.
 ---
 
 # Optimize Models for SiMa MLA

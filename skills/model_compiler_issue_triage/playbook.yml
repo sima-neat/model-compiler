@@ -2,7 +2,7 @@ id: sima-model-compiler-issue-triage
 name: Model Compiler Issue Triage
 version: 0.1.2
 agents: [codex, claude]
-description: Triage Model Compiler problem reports or GitHub issues: classify the area and name the missing evidence to ask for. Not for LLiMa failures or running a compile.
+description: Triage Model Compiler problem reports or GitHub issues by classifying the area and naming the missing evidence to ask for. Not for LLiMa failures or running a compile.
 compatibility:
   env_types: [host, sdk]
   env_subtypes: [linux, palette]
