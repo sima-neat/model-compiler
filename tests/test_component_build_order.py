@@ -16,12 +16,12 @@ PREFIX = '2.1.0.dev0+develop.'
 MAIN = 'sima-ai :: mppe :: develop'
 
 
-def wheel(build, started, *, job=MAIN, publisher='ci@example.invalid', platform='linux_aarch64'):
+def wheel(build, started, *, job=MAIN, publisher='ci@example.invalid', platform='linux_aarch64', python='cp312-cp312'):
     properties = [{'key': 'pypi.name', 'value': 'sima-mppe'}]
     if job:
         properties += [{'key': 'build.name', 'value': job},
                        {'key': 'build.timestamp', 'value': str(started)}]
-    return {'name': f'sima_mppe-{PREFIX}{build}-cp312-cp312-{platform}.whl',
+    return {'name': f'sima_mppe-{PREFIX}{build}-{python}-{platform}.whl',
             'created': f'2026-12-{started:02d}T00:00:00.000-08:00',
             'created_by': publisher, 'properties': properties}
 
@@ -78,6 +78,25 @@ class BuildOrderTests(unittest.TestCase):
         self.assertIn('Unavailable pins', summary)
         self.assertIn(f'{PREFIX}96', summary)
 
+    def test_untrusted_pin_does_not_hold_back_earlier_trusted_build(self):
+        for untrusted in ({'job': 'sima-ai_other :: mppe :: develop'}, {'publisher': 'ci-sandbox@example.invalid'}):
+            with self.subTest(untrusted=untrusted):
+                self.assertEqual(self.resolve(96, [wheel(96, 9, **untrusted), wheel(97, 8)])[0], 97)
+
+    def test_trusted_wheel_for_other_python_does_not_vouch_for_version(self):
+        sandbox = wheel(97, 2, publisher='ci-sandbox@example.invalid')
+        wheels = [wheel(96, 1), wheel(97, 2, python='cp311-cp311'), sandbox]
+        self.assertIsNone(self.resolve(96, wheels)[0])
+
+    def test_mixed_publishers_for_one_version_are_rejected(self):
+        generic = wheel(97, 2, python='py3-none', platform='any', publisher='ci-sandbox@example.invalid')
+        for wheels in ([wheel(97, 2), generic], [generic, wheel(97, 2)]):
+            self.assertIsNone(self.resolve(96, [wheel(96, 1), *wheels])[0])
+
+    def test_untrusted_wheel_for_other_python_is_irrelevant(self):
+        other = wheel(97, 2, python='cp311-cp311', publisher='ci-sandbox@example.invalid')
+        self.assertEqual(self.resolve(96, [wheel(96, 1), wheel(97, 2), other])[0], 97)
+
     def test_wrong_architecture_is_ignored(self):
         self.assertIsNone(self.resolve(96, [wheel(96, 1), wheel(97, 2, platform='linux_x86_64')])[0])
 
@@ -94,7 +113,7 @@ class BuildOrderTests(unittest.TestCase):
         for body in ('<html>', '{"errors": []}'):
             with self.subTest(body=body), patch.object(M, 'curl_text', return_value=body), \
                     self.assertRaisesRegex(M.UpdateError, 'invalid search result'):
-                M.published_python_builds(component, target_arch='aarch64',
+                M.published_python_builds(component, target_arch='aarch64', python_version='312',
                                           artifactory_url='https://example.invalid', repository='r')
 
 

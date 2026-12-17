@@ -347,14 +347,29 @@ def curl_text(url: str, *, head: bool = False, data: str | None = None) -> str:
     return result.stdout
 
 
+def wheel_fits_python(python_tag: str, abi_tag: str, python_version: str) -> bool:
+    """Whether pip could pick these wheel tags for CPython python_version (e.g. "312")."""
+    if "abi3" in abi_tag.split("."):
+        return True
+    return bool(
+        set(python_tag.split(".")) & {f"cp{python_version}", f"py{python_version}", "py3"}
+        and set(abi_tag.split(".")) & {f"cp{python_version}", "none"}
+    )
+
+
 def published_python_builds(
     component: Component,
     *,
     target_arch: str,
+    python_version: str,
     artifactory_url: str,
     repository: str,
 ) -> dict[str, PublishedBuild]:
-    """Return the family's builds that have a wheel for target_arch, by version."""
+    """Return the family's builds that have a wheel for the target, by version.
+
+    A version is trusted only if every wheel pip could pick for it is trusted:
+    pip resolves by version, so it cannot be told which publisher to prefer.
+    """
     family = component_family(component)
     query = (
         "items.find(" + json.dumps({
@@ -383,6 +398,8 @@ def published_python_builds(
             continue
         if not set(fields[-1].split(".")) & {"any", *PLATFORM_ARGS[target_arch]}:
             continue
+        if not wheel_fits_python(fields[-3], fields[-2], python_version):
+            continue
         properties = {p["key"]: p.get("value") for p in item.get("properties", [])}
         job = properties.get("build.name")
         # Some jobs publish no build metadata; sandbox uploads are still rejected.
@@ -394,11 +411,11 @@ def published_python_builds(
             int(started) if started
             else int(datetime.fromisoformat(item["created"]).timestamp() * 1000)
         )
-        build = PublishedBuild(fields[1], started, trusted)
-        previous = builds.get(build.version)
-        # Two jobs can publish one version number; never let that hide the trusted one.
-        if previous is None or (build.trusted, build.started) > (previous.trusted, previous.started):
-            builds[build.version] = build
+        previous = builds.get(fields[1])
+        if previous is not None:
+            started = max(started, previous.started)
+            trusted = trusted and previous.trusted
+        builds[fields[1]] = PublishedBuild(fields[1], started, trusted)
     return builds
 
 
@@ -408,14 +425,14 @@ def newer_python_builds(
     """Order trusted builds newest first, keeping only those newer than the pin.
 
     Build numbers are not comparable across Jenkins jobs or counter resets, so
-    start time decides. A pin that is outside the family (a channel transition)
-    or no longer published gives no lower bound.
+    start time decides. A pin that is outside the family (a channel transition),
+    no longer published, or from an untrusted publisher gives no lower bound.
     """
     pin = builds.get(component.current)
     candidates = [
         build for build in builds.values()
         if build.trusted and build.version != component.current
-        and (pin is None or build.started > pin.started)
+        and (pin is None or not pin.trusted or build.started > pin.started)
     ]
     family = component_family(component)
     return sorted(
@@ -557,6 +574,7 @@ def scan(
             builds = published_python_builds(
                 component,
                 target_arch=target_arch,
+                python_version=python_version,
                 artifactory_url=artifactory_url,
                 repository=repository,
             )
