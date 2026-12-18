@@ -1,6 +1,6 @@
 ---
 name: sima-model-surgery
-description: Find and rewrite layers the SiMa MLA (Modalix) cannot run, whether an unsupported operator (such as ReduceMin) or an attribute outside MLA limits, such as ConvTranspose or ConvTranspose1d strides other than 1, 2, 4, 8 or 16, pad or resize modes, Pow exponents or Gelu modes, with equivalent rewrites and an equivalence check, or adapt outputs for SiMa BoxDecode. Audits ONNX operator types against the supported-operator database after freezing dynamic dimensions. Use when the user wants dynamic or symbolic ONNX input shapes converted to fixed shapes for the MLA, asks which operators the MLA cannot run, hits an unsupported-operator or attribute error, or wants a compatibility rewrite outlined or shown to match the original, even when they state the limit and before the model is shared. Not for speed, memory or throughput rewrites of a graph that already compiles (use `sima-model-optimization`), or quantizing and compiling a compatible model (use `sima-model-quantize-compile`).
+description: Rewrite layers the SiMa MLA cannot run or adapt outputs for BoxDecode. Use when the user wants dynamic or symbolic ONNX input shapes converted to fixed shapes or hits an unsupported operator or attribute. Not for speeding up a model that compiles.
 ---
 
 # Model Surgery for SiMa MLA
@@ -9,6 +9,13 @@ Use this skill to audit an ONNX graph or make the smallest source-model/ONNX
 change required for MLA compatibility or a BoxDecode output contract. Use the
 `sima-model-optimization` skill for performance-only rewrites of an otherwise
 compatible graph.
+
+Incompatibilities are unsupported operators, such as ReduceMin, and attributes
+outside MLA limits: ConvTranspose or ConvTranspose1d strides other than 1, 2, 4,
+8 or 16, pad or resize modes, Pow exponents and Gelu modes. The operator audit
+screens ONNX operator types against the supported-operator database once dynamic
+dimensions are frozen. Quantizing and compiling a compatible model belongs to
+`sima-model-quantize-compile`.
 
 ## Paths
 

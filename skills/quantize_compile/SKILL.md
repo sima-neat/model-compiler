@@ -1,6 +1,6 @@
 ---
 name: sima-model-quantize-compile
-description: Quantize and compile ONNX or PyTorch models that are not LLMs or VLMs (CNNs, detectors, segmentation, vision transformers, audio and other non-LLM models) for SiMa Modalix with the Model Compiler, covering INT8 or BF16 quantization, calibration, QAT QDQ exports, compilation and verification. Use when the user asks to quantize, calibrate, compile or verify such a model for Modalix or the MLA. Not for LLMs or VLMs, including quantize-and-compile or compile-only requests (use `sima-llima-compile-run`); operator audits or unsupported-operator rewrites (use `sima-model-surgery`); performance-only rewrites (use `sima-model-optimization`); triaging compiler failure reports or GitHub issues (use `sima-model-compiler-issue-triage`).
+description: Quantize, calibrate, compile and verify ONNX or PyTorch models for SiMa Modalix with the Model Compiler. Not for LLMs or VLMs (use `sima-llima-compile-run`) or operator rewrites.
 ---
 
 # Quantize and Compile Models for SiMa Modalix
@@ -8,6 +8,13 @@ description: Quantize and compile ONNX or PyTorch models that are not LLMs or VL
 Use `scripts/quantize_compile.py` for the standard local workflow. AFE selects
 the Gen2 Modalix target and current layout, tessellation, any-shape-on-MLA, and
 verification defaults. Gen1 is not supported.
+
+The workflow covers CNNs, detectors, segmentation, vision transformers, audio
+and other non-LLM models: INT8 or BF16 quantization, calibration, QAT QDQ
+exports, compilation and verification. Operator audits and unsupported-operator
+rewrites belong to `sima-model-surgery`, performance-only rewrites to
+`sima-model-optimization`, and failure reports to
+`sima-model-compiler-issue-triage`.
 
 ## Paths
 
