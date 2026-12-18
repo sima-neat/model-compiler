@@ -55,16 +55,6 @@
           "bitbucket-repository": "sima-ai/swml-neural-compressor"
         }
       },
-      "sima-accelerator-mode": {
-        "version-prefix": "2.1.3.dev0+develop.",
-        "upstream": {
-          "jenkins-job": [
-            "sima-ai",
-            "devkit-inference-examples"
-          ],
-          "bitbucket-repository": "sima-ai/devkit-inference-examples"
-        }
-      },
       "sima-ev-transforms": {
         "version-prefix": "3.0.0.dev0+develop.",
         "upstream": {
@@ -105,16 +95,6 @@
           "bitbucket-repository": "sima-ai/n2a_compiler"
         }
       },
-      "sima-mppe": {
-        "version-prefix": "2.1.0.dev0+develop.",
-        "upstream": {
-          "jenkins-job": [
-            "sima-ai",
-            "mppe"
-          ],
-          "bitbucket-repository": "sima-ai/mppe"
-        }
-      },
       "sima-tvm": {
         "version-prefix": "1.4.0.dev0+develop.",
         "upstream": {
@@ -149,12 +129,10 @@
     "scipy": "1.14.1",
     "mpk-parser": "2.1.3.dev0+develop.128",
     "neural-compressor": "2.0.0.dev0+develop.13",
-    "sima-accelerator-mode": "2.1.3.dev0+develop.88",
     "sima-ev-transforms": "3.0.0.dev0+develop.67",
     "sima-frontend": "3.0.0.dev0+develop.2417",
     "sima-ml-kernels": "3.0.0.dev0+develop.279",
     "sima-mlc": "3.0.0.dev0+develop.1474",
-    "sima-mppe": "2.1.0.dev0+develop.96",
     "sima-tvm": "1.4.0.dev0+develop.102",
     "sima-utils": "3.0.0.dev0+develop.142"
   },
@@ -220,10 +198,6 @@
     {
       "name": "mpk_parser",
       "version": "2.1.3.dev0+develop.128"
-    },
-    {
-      "name": "sima-mppe",
-      "version": "2.1.0.dev0+develop.96"
     },
     {
       "name": "onnxoptimizer",

@@ -34,25 +34,6 @@ class ComponentVersionUpdateTests(unittest.TestCase):
         self.assertIsNone(family.parse_candidate("v2.1.3560-master.999"))
         self.assertIsNone(family.parse_candidate("v2.1.3561-develop.999"))
 
-    def test_python_index_filters_to_current_family_and_orders_numerically(self):
-        page = """
-        <a href="sima_frontend-2.1.3.dev0%2Bmaster.9-py3-none-any.whl">old</a>
-        <a href="sima_frontend-2.1.3.dev0%2Bmaster.391-py3-none-any.whl">new</a>
-        <a href="sima_frontend-2.1.3.dev0%2Bmaster.400-py3-none-any.whl">newer</a>
-        <a href="sima_frontend-2.1.3.dev0%2Bdevelop.999-py3-none-any.whl">wrong channel</a>
-        <a href="sima_frontend-2.1.4.dev0%2Bmaster.999-py3-none-any.whl">wrong base</a>
-        """
-        with patch.object(MODULE, "curl_text", return_value=page):
-            versions = MODULE.python_index_versions(
-                "sima-frontend",
-                "2.1.3.dev0+master.390",
-                "https://example.invalid/simple",
-            )
-        self.assertEqual(
-            versions,
-            ["2.1.3.dev0+master.400", "2.1.3.dev0+master.391"],
-        )
-
     def test_mla_index_requires_architecture_specific_archive(self):
         component = MODULE.Component(
             component_id=(

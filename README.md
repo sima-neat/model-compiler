@@ -130,7 +130,19 @@ Exact versions remain the build inputs. The optional
 }
 ```
 
-The scanner chooses the greatest numeric build suffix in that exact prefix.
+For Python components the scanner chooses the most recently started Jenkins
+build in that exact prefix, not the greatest build number. Several Jenkins jobs
+can publish into the same prefix with independent counters, and a counter can
+restart, so numbers are not comparable. Wheels that record a different job than
+the component's `upstream.jenkins-job` are ignored, as are sandbox uploads.
+
+If a pinned version has no compatible wheel for an architecture, because it was
+never published for it or has since been deleted, the newest trusted build replaces
+it and is listed under "Replaced unavailable pins" in the run summary. The old
+pin's start time is unknown, so the replacement may be a downgrade. With no
+trusted replacement, the pin is kept and listed under "Unavailable pins",
+because builds that need it will fail until one is published or the pin changes.
+
 A prefix may differ from the current pin, explicitly authorizing the initial
 base/channel transition. Subsequent runs advance only within that prefix.
 Editing an exact pin does not change the configured prefix. Different components
@@ -140,7 +152,7 @@ URL/file-pinned packages are excluded. Conflicting duplicate pins are rejected.
 
 Only listed components are managed when the block is present; an empty block
 manages none. Older manifests without the block retain pin-derived discovery.
-The supplied policy manages ten Python packages and the MLA toolchain. Moving
+The supplied policy manages eight Python packages and the MLA toolchain. Moving
 LLiMa snap references are not included. MLA uses `version-prefix` for the release
 and `channel` for the branch: `v3.0.0-` plus `develop` matches
 `v3.0.0-3609-develop.453`. Discovery orders the numeric revision first, then the
@@ -162,7 +174,7 @@ PR builds exercise the 3.0 master components. `daily` explicitly applies
 `scripts/component-policy-develop.json`; `daily-master` applies
 `scripts/component-policy-master.json`. Both policies are checked in and reviewed.
 Both branches use build scripts from `develop`. Master selects master artifacts
-for all ten managed Python components and the MLA toolchain; third-party pins
+for all eight managed Python components and the MLA toolchain; third-party pins
 and the existing LLiMa snap policy remain unchanged. Missing compatible master
 artifacts fail the update instead of publishing mixed develop/master pins.
 Both channel policies must cover the same managed components as the manifest.

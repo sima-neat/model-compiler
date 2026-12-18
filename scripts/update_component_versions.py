@@ -5,15 +5,14 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import html
 import json
 import os
 import re
 import subprocess
 import sys
 import tempfile
-import urllib.parse
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +22,7 @@ DEFAULT_INDEX_URL = (
     "sima-pypi-group/simple"
 )
 DEFAULT_ARTIFACTORY_URL = "https://artifacts.eng.sima.ai/artifactory"
+DEFAULT_PYPI_REPOSITORY = "sima-pypi"
 SUPPORTED_ARCHES = ("x86_64", "aarch64")
 PLATFORM_ARGS = {
     "x86_64": (
@@ -39,6 +39,11 @@ PLATFORM_ARGS = {
     ),
 }
 MLA_ARCH_SUFFIX = {"x86_64": "x86", "aarch64": "aarch64"}
+
+# Several Jenkins jobs publish into the same version family, each with its own
+# build counter. Sandbox controllers also reuse the production job names, so
+# they can only be told apart by the publishing account.
+SANDBOX_PUBLISHER_RE = re.compile(r"[-_]sandbox(?:@|$)")
 
 PYTHON_VERSION_RE = re.compile(
     r"^(?P<base>\d+\.\d+\.\d+)\.dev(?P<dev>\d+)"
@@ -77,6 +82,16 @@ class Component:
     current: str
     version_prefix: str | None = None
     channel: str | None = None
+    jenkins_job: tuple[str, ...] | None = None
+
+
+@dataclass(frozen=True)
+class PublishedBuild:
+    """One version of a Python component as recorded by Artifactory."""
+
+    version: str
+    started: int  # Jenkins start time, or upload time without build metadata (epoch ms)
+    trusted: bool
 
 
 def normalize_package_name(name: str) -> str:
@@ -156,7 +171,7 @@ def policy_label(component: Component) -> str:
     return f"{family.prefix}*"
 
 
-def update_policy(doc: dict[str, Any]) -> dict[tuple[str, str], tuple[str, str | None]] | None:
+def update_policy(doc: dict[str, Any]) -> dict[tuple[str, str], tuple[str, str | None, tuple[str, ...] | None]] | None:
     """Absent policy preserves legacy pin-derived behavior; an empty policy manages none."""
     if "component-updates" not in doc:
         return None
@@ -201,7 +216,8 @@ def update_policy(doc: dict[str, Any]) -> dict[tuple[str, str], tuple[str, str |
             key = (kind, normalized)
             if key in result:
                 raise UpdateError(f"duplicate update policy for {normalized}")
-            result[key] = (prefix, channel)
+            job = tuple(entry["upstream"]["jenkins-job"]) if "upstream" in entry else None
+            result[key] = (prefix, channel, job)
     return result
 
 
@@ -317,10 +333,12 @@ def collect_components(doc: dict[str, Any], target_arch: str) -> list[Component]
     return sorted(components.values(), key=lambda item: item.component_id)
 
 
-def curl_text(url: str, *, head: bool = False) -> str:
+def curl_text(url: str, *, head: bool = False, data: str | None = None) -> str:
     command = ["curl", "-fsSL", "--netrc-optional", "--connect-timeout", "15", "--max-time", "120"]
     if head:
         command.extend(["--head", "--output", "/dev/null"])
+    if data is not None:
+        command.extend(["--header", "Content-Type: text/plain", "--data-binary", data])
     command.append(url)
     result = subprocess.run(command, text=True, capture_output=True)
     if result.returncode:
@@ -329,28 +347,97 @@ def curl_text(url: str, *, head: bool = False) -> str:
     return result.stdout
 
 
-def python_index_versions(
-    package: str,
-    current: str,
-    index_url: str,
-    family: VersionFamily | None = None,
-) -> list[str]:
-    family = family or python_family(current)
-    if family is None:
-        return []
-    package_url = f"{index_url.rstrip('/')}/{normalize_package_name(package)}/"
-    page = urllib.parse.unquote(html.unescape(curl_text(package_url)))
-    page_pattern = re.compile(
-        rf"(?<![A-Za-z0-9.]){re.escape(family.prefix)}(?P<build>\d+)(?=[-\"<>\s]|$)"
+def wheel_fits_python(python_tag: str, abi_tag: str, python_version: str) -> bool:
+    """Whether pip could pick these wheel tags for CPython python_version (e.g. "312")."""
+    if "abi3" in abi_tag.split("."):
+        return True
+    return bool(
+        set(python_tag.split(".")) & {f"cp{python_version}", f"py{python_version}", "py3"}
+        and set(abi_tag.split(".")) & {f"cp{python_version}", "none"}
     )
-    matches = {
-        match.group(0)
-        for match in page_pattern.finditer(page)
-        if int(match.group("build")) > family.build
-    }
+
+
+def published_python_builds(
+    component: Component,
+    *,
+    target_arch: str,
+    python_version: str,
+    artifactory_url: str,
+    repository: str,
+) -> dict[str, PublishedBuild]:
+    """Return the family's builds that have a wheel for the target, by version.
+
+    A version is trusted only if every wheel pip could pick for it is trusted:
+    pip resolves by version, so it cannot be told which publisher to prefer.
+    """
+    family = component_family(component)
+    query = (
+        "items.find(" + json.dumps({
+            "repo": repository,
+            "@pypi.normalized.name": component.name,
+            "name": {"$match": f"*-{family.prefix}*.whl"},
+        }) + ').include("repo","path","name","created","created_by",'
+        '"property.key","property.value")'
+    )
+    try:
+        results = json.loads(
+            curl_text(f"{artifactory_url.rstrip('/')}/api/search/aql", data=query)
+        )["results"]
+    except (json.JSONDecodeError, KeyError, TypeError) as exc:
+        raise UpdateError(f"Artifactory returned an invalid search result for {component.name}") from exc
+
+    expected_job = None
+    if component.jenkins_job is not None:
+        channel = family.prefix.rsplit("+", 1)[1].rstrip(".")
+        expected_job = " :: ".join((*component.jenkins_job, channel))
+    builds: dict[str, PublishedBuild] = {}
+    for item in results:
+        # {distribution}-{version}[-{build tag}]-{python}-{abi}-{platform}.whl
+        fields = item["name"].removesuffix(".whl").split("-")
+        if len(fields) < 5 or family.parse_candidate(fields[1]) is None:
+            continue
+        if not set(fields[-1].split(".")) & {"any", *PLATFORM_ARGS[target_arch]}:
+            continue
+        if not wheel_fits_python(fields[-3], fields[-2], python_version):
+            continue
+        properties = {p["key"]: p.get("value") for p in item.get("properties", [])}
+        job = properties.get("build.name")
+        # Some jobs publish no build metadata; sandbox uploads are still rejected.
+        trusted = not SANDBOX_PUBLISHER_RE.search(item["created_by"]) and (
+            job is None or expected_job is None or job == expected_job
+        )
+        started = properties.get("build.timestamp")
+        started = (
+            int(started) if started
+            else int(datetime.fromisoformat(item["created"]).timestamp() * 1000)
+        )
+        previous = builds.get(fields[1])
+        if previous is not None:
+            started = max(started, previous.started)
+            trusted = trusted and previous.trusted
+        builds[fields[1]] = PublishedBuild(fields[1], started, trusted)
+    return builds
+
+
+def newer_python_builds(
+    component: Component, builds: dict[str, PublishedBuild]
+) -> list[PublishedBuild]:
+    """Order trusted builds newest first, keeping only those newer than the pin.
+
+    Build numbers are not comparable across Jenkins jobs or counter resets, so
+    start time decides. A pin that is outside the family (a channel transition),
+    without a compatible wheel, or from an untrusted publisher gives no lower bound.
+    """
+    pin = builds.get(component.current)
+    candidates = [
+        build for build in builds.values()
+        if build.trusted and build.version != component.current
+        and (pin is None or not pin.trusted or build.started > pin.started)
+    ]
+    family = component_family(component)
     return sorted(
-        matches,
-        key=lambda value: family.parse_candidate(value) or -1,
+        candidates,
+        key=lambda build: (build.started, family.parse_candidate(build.version)),
         reverse=True,
     )
 
@@ -465,6 +552,7 @@ def scan(
     output: Path,
     index_url: str,
     artifactory_url: str,
+    repository: str = DEFAULT_PYPI_REPOSITORY,
     max_candidates: int,
     newest_only: bool = False,
 ) -> None:
@@ -480,10 +568,23 @@ def scan(
     }
 
     for component in collect_components(doc, target_arch):
+        started: dict[str, int] | None = None
+        pin_missing = False
         if component.kind == "python":
-            candidates = python_index_versions(
-                component.name, component.current, index_url, component_family(component)
+            builds = published_python_builds(
+                component,
+                target_arch=target_arch,
+                python_version=python_version,
+                artifactory_url=artifactory_url,
+                repository=repository,
             )
+            pin_missing = (
+                component_family(component).parse_candidate(component.current) is not None
+                and component.current not in builds
+            )
+            newer = newer_python_builds(component, builds)
+            started = {build.version: build.started for build in newer}
+            candidates = list(started)
             if max_candidates > 0:
                 candidates = candidates[:max_candidates]
             available = []
@@ -517,13 +618,32 @@ def scan(
                 else f"{artifactory_url.rstrip('/')}/{component.name}"
             ),
             "available": available,
+            "pin_missing": pin_missing,
         }
+        if started is not None:
+            report["components"][component.component_id]["started"] = {
+                version: started[version] for version in available
+            }
         newest = available[0] if available else "none"
         print(
             f"[{target_arch}] {component.name}: current={component.current}, "
             f"newest-compatible={newest}",
             flush=True,
         )
+        if pin_missing and available:
+            print(
+                f"::warning title=Replaced unavailable component pin::[{target_arch}] {component.name} "
+                f"{component.current} has no compatible {target_arch} wheel; {available[0]} replaces it, but whether "
+                "that build is newer cannot be verified, so it may be a downgrade.",
+                flush=True,
+            )
+        if pin_missing and not available:
+            print(
+                f"::warning title=Unavailable component pin::[{target_arch}] {component.name} "
+                f"{component.current} has no compatible {target_arch} wheel and no trusted replacement; "
+                "builds that need it will fail until one is published or the pin changes.",
+                flush=True,
+            )
 
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
@@ -687,6 +807,16 @@ def select_updates(
         family = component_family(component)
         if family is None:
             continue
+        if all("started" in entry for entry in entries):
+            # The scan already excluded older and untrusted builds. A lower
+            # build number is valid here: the counter may have been reset.
+            eligible = [value for value in common if family.parse_candidate(value) is not None]
+            if eligible:
+                updates[component_id] = max(
+                    eligible,
+                    key=lambda value: (entries[0]["started"][value], family.parse_candidate(value)),
+                )
+            continue
         eligible = [
             value
             for value in common
@@ -793,6 +923,30 @@ def merge(
             )
     else:
         lines.append("No newer builds were available in the currently pinned version families.")
+    unavailable = sorted({
+        (entry["name"], entry["current"], report["target_arch"])
+        for report in reports
+        for component_id, entry in report["components"].items()
+        if entry.get("pin_missing") and component_id not in updates
+    })
+    if unavailable:
+        lines.extend(["", "### Unavailable pins", "",
+                      "These pinned versions have no compatible wheel for the listed architecture "
+                      "(never published or since deleted) and no trusted replacement. Builds that "
+                      "need them will fail until one is published or the pin changes.", ""])
+        lines.extend(f"- `{name}` `{current}` ({arch})" for name, current, arch in unavailable)
+    replaced = sorted({
+        (components[component_id].name, components[component_id].current, updates[component_id])
+        for report in reports
+        for component_id, entry in report["components"].items()
+        if entry.get("pin_missing") and component_id in updates
+    })
+    if replaced:
+        lines.extend(["", "### Replaced unavailable pins", "",
+                      "These pinned versions have no compatible wheel, so the newest trusted build "
+                      "replaced them. Their start time is unknown, so the replacement may be older "
+                      "than the pin it replaces.", ""])
+        lines.extend(f"- `{name}` `{current}` → `{new}`" for name, current, new in replaced)
     summary.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return bool(updates)
 
@@ -826,7 +980,9 @@ def summarize(base: Path, updated: Path, output: Path) -> None:
             )
             family = component_family(component)
             build = family.parse_candidate(new_version)
-            if build is None or build <= family.build:
+            # Python builds are ordered by start time during the scan, which the
+            # manifests alone cannot show, so a lower number is not a downgrade.
+            if build is None or (component.kind == "binary" and build <= family.build):
                 raise UpdateError(f"candidate violates update policy for {key[1]}")
             lines.append(f"| `{key[1]}` | `{old_version}` | `{new_version}` | `{policy_label(component)}` |")
             changes += 1
@@ -871,6 +1027,12 @@ def parse_args() -> argparse.Namespace:
         help="Maximum newer builds to validate per component; 0 checks all",
     )
 
+    scan_parser.add_argument(
+        "--pypi-repository",
+        default=os.environ.get("ARTIFACTORY_PYPI_REPOSITORY", DEFAULT_PYPI_REPOSITORY),
+        help="Local Artifactory repository that holds the component wheels",
+    )
+
     merge_parser = subparsers.add_parser("merge")
     merge_parser.add_argument("--source-json", type=Path, required=True)
     merge_parser.add_argument("--report", type=Path, action="append", required=True)
@@ -895,6 +1057,7 @@ def main() -> int:
                 output=args.output,
                 index_url=args.index_url,
                 artifactory_url=args.artifactory_url,
+                repository=args.pypi_repository,
                 max_candidates=args.max_candidates,
                 newest_only=args.newest_only,
             )
