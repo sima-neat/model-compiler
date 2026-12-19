@@ -170,6 +170,19 @@ class SDKDefaultTests(unittest.TestCase):
         self.assertNotIn("any_shape_on_mla", keyword_names)
         self.assertNotIn("automatic_layout_conversion", keyword_names)
 
+    def test_type_conversions_on_mla_is_an_opt_in_option(self):
+        (option,) = [
+            call
+            for call in calls_to("add_argument")
+            if call.args and getattr(call.args[0], "value", None) == "--type-conversions-on-mla"
+        ]
+        action = next(keyword.value for keyword in option.keywords if keyword.arg == "action")
+        self.assertEqual(ast.literal_eval(action), "store_true")
+        quantize_call = calls_to("quantize")[0]
+        self.assertNotIn("type_conversions_on_mla", {keyword.arg for keyword in quantize_call.keywords})
+        # The option reaches quantize only through the conditional keyword expansion.
+        self.assertEqual(len([keyword for keyword in quantize_call.keywords if keyword.arg is None]), 1)
+
     def test_compile_inherits_tessellation_defaults(self):
         compile_calls = calls_to("compile")
 
