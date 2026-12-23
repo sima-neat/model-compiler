@@ -21,8 +21,8 @@ Install and authenticate `sima-cli` first. See the
 [sima-cli documentation](https://github.com/sima-neat/sima-cli) for setup
 instructions.
 
-Then install Model Compiler inside the Neat SDK or on an Ubuntu 22.04/24.04
-host. Select the package for the host architecture and the artifact ref you
+Then install Model Compiler inside the Neat SDK or on an Ubuntu 22.04/24.04 or
+Debian 13 host. Select the package for the host architecture and the artifact ref you
 want to use:
 
 ```bash
@@ -93,7 +93,7 @@ Example:
 Fields:
 - `sdk_version`: used when constructing the bundle version string
 - `python_version`: target interpreter version for the installed virtual environment
-- `system_dependencies.ubuntu`: apt packages installed on the target host before Python and virtual environment setup
+- `system_dependencies.ubuntu`: apt packages installed on Ubuntu and Debian hosts before Python and virtual environment setup. `git` lets the installer fetch `pyenv` when the host has no matching Python (Debian 13 ships 3.13), and `g++-aarch64-linux-gnu` builds model segments that run on the A65. `libglib2.0-bin` brings in `libgthread`, which EV transforms load; the library package itself is not listed because its name differs between releases
 - `dependency_overrides`: exact versions to rewrite into downloaded wheel metadata when needed
 - `python-packages`: top-level Python packages to include in the bundle; entries may include `file` to download a wheel from `sima-pypi/<package-name>/`, or `url` for a full direct wheel URL, when the wheel is not exposed by the configured Python index
 - `binary-packages`: non-wheel artifacts fetched from Artifactory and installed into the Model Compiler virtual environment; the MLA toolchain derives its `x86` or `aarch64` archive suffix from the build target
@@ -354,7 +354,7 @@ it does not select a version from `/usr/include/c++`.
 
 The installer performs these steps:
 1. Read `source.json`.
-2. Install required Ubuntu system packages from `system_dependencies.ubuntu`.
+2. Install required Ubuntu or Debian system packages from `system_dependencies.ubuntu`.
 3. Find or install the required Python version, using `pyenv` when needed.
 4. Read `manifest.txt` to identify the bundled Model Compiler wheels.
 5. Create a Model Compiler virtual environment.
