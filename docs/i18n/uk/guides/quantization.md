@@ -62,7 +62,7 @@ quant_model = loaded_net.quantize(
 
 ### BF16
 
-Квантування BFloat16 доступне в **Modalix** (попередня версія для розробників). Створіть схему BF16 за допомогою `bfloat16_scheme()`. Застосуйте її до активацій та/або ваг за допомогою `QuantizationParams.with_activation_quantization` / `with_weight_quantization`. Див. [Сумісність моделей](./model-compatibility.md) для підтримки BF16 для кожного оператора.
+Квантування BFloat16 доступне в **Modalix**. Створіть схему BF16 за допомогою `bfloat16_scheme()`. Застосуйте її до активацій та/або ваг за допомогою `QuantizationParams.with_activation_quantization` / `with_weight_quantization`. Див. [Сумісність моделей](./model-compatibility.md) для підтримки BF16 для кожного оператора.
 
 ## Методи калібрування.
 

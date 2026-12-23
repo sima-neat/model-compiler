@@ -62,7 +62,7 @@ quant_model = loaded_net.quantize(
 
 ### BF16
 
-**Modalix**（開発者向けプレビュー版）では、BFloat16量子化が利用可能です。`bfloat16_scheme()`を使用してBF16スキームを構築し、`QuantizationParams.with_activation_quantization`および/`with_weight_quantization`を使用して、活性化関数および/または重みに適用します。演算子ごとのBF16サポートについては、[モデル互換性](./model-compatibility.md)を参照してください。
+**Modalix**では、BFloat16量子化が利用可能です。`bfloat16_scheme()`を使用してBF16スキームを構築し、`QuantizationParams.with_activation_quantization`および/`with_weight_quantization`を使用して、活性化関数および/または重みに適用します。演算子ごとのBF16サポートについては、[モデル互換性](./model-compatibility.md)を参照してください。
 
 ## 校正方法
 

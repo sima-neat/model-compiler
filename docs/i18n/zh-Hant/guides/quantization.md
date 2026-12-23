@@ -62,7 +62,7 @@ quant_model = loaded_net.quantize(
 
 ### BF16
 
-BFloat16 量化功能已在 **Modalix** 上推出（開發者預覽版）。使用 `bfloat16_scheme()` 建立 BF16 方案。將其應用於激活值和/或權重，方法是使用 `QuantizationParams.with_activation_quantization` / `with_weight_quantization`。請參閱 [模型相容性](./model-compatibility.md)，以了解每個運算子的 BF16 支援情況。
+BFloat16 量化功能已在 **Modalix** 上推出。使用 `bfloat16_scheme()` 建立 BF16 方案。將其應用於激活值和/或權重，方法是使用 `QuantizationParams.with_activation_quantization` / `with_weight_quantization`。請參閱 [模型相容性](./model-compatibility.md)，以了解每個運算子的 BF16 支援情況。
 
 ## 校準方法
 
