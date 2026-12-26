@@ -130,11 +130,11 @@
     "mpk-parser": "2.1.3.dev0+develop.128",
     "neural-compressor": "2.0.0.dev0+develop.13",
     "sima-ev-transforms": "3.0.0.dev0+develop.67",
-    "sima-frontend": "3.0.0.dev0+develop.2438",
+    "sima-frontend": "3.0.0.dev0+develop.2446",
     "sima-ml-kernels": "3.0.0.dev0+develop.280",
-    "sima-mlc": "3.0.0.dev0+develop.1258",
+    "sima-mlc": "3.0.0.dev0+develop.1271",
     "sima-tvm": "1.4.0.dev0+develop.102",
-    "sima-utils": "3.0.0.dev0+develop.143"
+    "sima-utils": "3.0.0.dev0+develop.144"
   },
   "aarch64": {
     "dependency_overrides": {
@@ -193,7 +193,7 @@
   "python-packages": [
     {
       "name": "sima-frontend",
-      "version": "3.0.0.dev0+develop.2438"
+      "version": "3.0.0.dev0+develop.2446"
     },
     {
       "name": "mpk_parser",
@@ -225,7 +225,7 @@
   "binary-packages": [
     {
       "name": "mla/toolchain/mla-toolchain",
-      "version": "v3.0.0-3707-develop.551",
+      "version": "v3.0.0-3708-develop.552",
       "extension": ".zip"
     }
   ]
