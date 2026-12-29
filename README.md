@@ -21,9 +21,10 @@ Install and authenticate `sima-cli` first. See the
 [sima-cli documentation](https://github.com/sima-neat/sima-cli) for setup
 instructions.
 
-Then install Model Compiler inside the Neat SDK or on an Ubuntu 22.04/24.04 or
-Debian 13 host. Select the package for the host architecture and the artifact ref you
-want to use:
+Then install Model Compiler inside the Palette SDK (recommended), or directly on
+an Ubuntu 24.04 or Debian 13 host. On Ubuntu 22.04, install it inside the Palette
+SDK. Select the package for the host architecture and the artifact ref you want
+to use:
 
 ```bash
 # Current develop compiler
