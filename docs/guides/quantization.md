@@ -83,7 +83,7 @@ quant_model = loaded_net.quantize(
 
 ### BF16
 
-BFloat16 quantization is available on **Modalix** (developer preview). Build a
+BFloat16 quantization is available on **Modalix**. Build a
 BF16 scheme with `bfloat16_scheme()`. Apply it to activations and/or weights
 with `QuantizationParams.with_activation_quantization` /
 `with_weight_quantization`. See [Model compatibility](./model-compatibility.md)

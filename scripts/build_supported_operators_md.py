@@ -88,7 +88,7 @@ def main() -> int:
         "",
         "Search the table to check MLA compiler support by operator and "
         "precision scheme. **INT8** runs on the MLA. **BF16** is available on "
-        "Modalix (developer preview). **5D** marks operators that accept 5D "
+        "Modalix. **5D** marks operators that accept 5D "
         "(N, D, H, W, C) tensors. **Opset** is the ONNX opset version. Search "
         "matches constraint text as well as operator names, and each operator "
         "links to its reference on onnx.ai.",
