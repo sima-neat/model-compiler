@@ -12,7 +12,7 @@ The bundle contains:
 - generated `metadata.json` for `sima-cli`
 
 Use this repository to build a repeatable Model Compiler installation for the
-Neat SDK or an Ubuntu host, with a predictable package set and a self-contained
+Palette SDK or an Ubuntu host, with a predictable package set and a self-contained
 extension layout.
 
 ## Installation
@@ -306,7 +306,7 @@ cd dist
 python3 -m http.server
 ```
 
-Then install the bundle from an Ubuntu host or a Neat SDK environment:
+Then install the bundle from an Ubuntu host or a Palette SDK environment:
 
 ```bash
 sima-cli install -m http://<ip>:8000/metadata.json
@@ -561,7 +561,7 @@ a multi-architecture image to a branch-scoped GHCR package. Branch names are
 lowercased and runs of non-alphanumeric characters (including `/`, `_`, and
 `.`) become a single `-`. Leading and trailing separators are removed, and
 the branch suffix is limited to 180 characters to keep Docker names valid.
-This follows the Neat SDK repo-and-branch naming convention. The package name is `model-compiler-<branch>`, except that
+This follows the Palette SDK repo-and-branch naming convention. The package name is `model-compiler-<branch>`, except that
 `main` uses `model-compiler` without a branch suffix:
 
 ```text

@@ -17,7 +17,7 @@ sidebar_position: 1
 ## 前提条件
 
 - `sima-cli` がインストールされました（[sima-cli のセットアップガイド](https://github.com/sima-neat/sima-cli) を参照）。
-- Model Compiler を、Neat SDK または Ubuntu ホストにインストールします。次に、以下を入力してください。
+- Model Compiler を、Palette SDK または Ubuntu ホストにインストールします。次に、以下を入力してください。
   次の環境で：
 
 ```bash
@@ -26,7 +26,7 @@ activate-model-compiler
 
 ## サンプルを入手する
 
-Model Compiler がインストールされている Neat SDK または Ubuntu ホストで、`sima-cli` を使用して、Model Compiler のサンプルをインストールします。
+Model Compiler がインストールされている Palette SDK または Ubuntu ホストで、`sima-cli` を使用して、Model Compiler のサンプルをインストールします。
 
 ```bash
 sima-cli neat install model-compiler/examples

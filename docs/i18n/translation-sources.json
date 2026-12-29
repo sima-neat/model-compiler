@@ -1,6 +1,6 @@
 {
   "ja": {
-    "docs/guides/compile-your-first-model.md": "f7dc84f61ae50acc5baef9d8ba083864bebca0a278b79c90b097ecbafce672b6",
+    "docs/guides/compile-your-first-model.md": "bbc36716eb96bbe7f7bec0600dffe78c1ff9dccf12ede03e9b40cb994667edf3",
     "docs/guides/graph-surgery.md": "ba454f4a0de05fb81ac7a216ad09da5d82843a774888fada30da85f7f12b48c1",
     "docs/guides/index.md": "45caa554bb462cf29b2a716c166a243aab50a6870872dd7357ed2c2a54b1867c",
     "docs/guides/model-compatibility.md": "da5bb2490f92299443efb6fb39860f8e3ed8d32d58837f74473db16ab38e495e",
@@ -9,7 +9,7 @@
     "docs/guides/validate-accuracy-performance.md": "0a7e15e124e07566fbecf28827596b9ebccd04874dab5d61347d622ccee64330"
   },
   "ko": {
-    "docs/guides/compile-your-first-model.md": "f7dc84f61ae50acc5baef9d8ba083864bebca0a278b79c90b097ecbafce672b6",
+    "docs/guides/compile-your-first-model.md": "bbc36716eb96bbe7f7bec0600dffe78c1ff9dccf12ede03e9b40cb994667edf3",
     "docs/guides/graph-surgery.md": "ba454f4a0de05fb81ac7a216ad09da5d82843a774888fada30da85f7f12b48c1",
     "docs/guides/index.md": "45caa554bb462cf29b2a716c166a243aab50a6870872dd7357ed2c2a54b1867c",
     "docs/guides/model-compatibility.md": "da5bb2490f92299443efb6fb39860f8e3ed8d32d58837f74473db16ab38e495e",
@@ -18,7 +18,7 @@
     "docs/guides/validate-accuracy-performance.md": "0a7e15e124e07566fbecf28827596b9ebccd04874dab5d61347d622ccee64330"
   },
   "uk": {
-    "docs/guides/compile-your-first-model.md": "f7dc84f61ae50acc5baef9d8ba083864bebca0a278b79c90b097ecbafce672b6",
+    "docs/guides/compile-your-first-model.md": "bbc36716eb96bbe7f7bec0600dffe78c1ff9dccf12ede03e9b40cb994667edf3",
     "docs/guides/graph-surgery.md": "ba454f4a0de05fb81ac7a216ad09da5d82843a774888fada30da85f7f12b48c1",
     "docs/guides/index.md": "45caa554bb462cf29b2a716c166a243aab50a6870872dd7357ed2c2a54b1867c",
     "docs/guides/model-compatibility.md": "da5bb2490f92299443efb6fb39860f8e3ed8d32d58837f74473db16ab38e495e",
@@ -27,7 +27,7 @@
     "docs/guides/validate-accuracy-performance.md": "0a7e15e124e07566fbecf28827596b9ebccd04874dab5d61347d622ccee64330"
   },
   "zh-Hant": {
-    "docs/guides/compile-your-first-model.md": "f7dc84f61ae50acc5baef9d8ba083864bebca0a278b79c90b097ecbafce672b6",
+    "docs/guides/compile-your-first-model.md": "bbc36716eb96bbe7f7bec0600dffe78c1ff9dccf12ede03e9b40cb994667edf3",
     "docs/guides/graph-surgery.md": "ba454f4a0de05fb81ac7a216ad09da5d82843a774888fada30da85f7f12b48c1",
     "docs/guides/index.md": "45caa554bb462cf29b2a716c166a243aab50a6870872dd7357ed2c2a54b1867c",
     "docs/guides/model-compatibility.md": "da5bb2490f92299443efb6fb39860f8e3ed8d32d58837f74473db16ab38e495e",
