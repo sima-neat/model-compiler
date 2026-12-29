@@ -64,7 +64,6 @@ sima-cli packages build "${OUTPUT_DIR_ABS}" \
   --name gh:sima-neat/model-compiler/examples \
   --description "SiMa.ai Model Compiler example scripts." \
   --install-script install_examples.sh \
-  --host-platform ubuntu@==22.04 \
   --host-platform ubuntu@==24.04 \
   --palette-platform
 

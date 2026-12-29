@@ -17,7 +17,7 @@ sidebar_position: 1
 ## 先決條件
 
 - 已安裝 `sima-cli`（請參閱 [sima-cli 安裝指南](https://github.com/sima-neat/sima-cli)）。
-- 已在 Neat SDK 或 Ubuntu 主機上安裝 Model Compiler。請輸入。
+- 已在 Palette SDK 或 Ubuntu 主機上安裝 Model Compiler。請輸入。
   環境設定：
 
 ```bash
@@ -26,7 +26,7 @@ activate-model-compiler
 
 ## 取得範例
 
-在已安裝 Model Compiler 的 Neat SDK 或 Ubuntu 主機上，使用 `sima-cli` 安裝 Model Compiler 範例：
+在已安裝 Model Compiler 的 Palette SDK 或 Ubuntu 主機上，使用 `sima-cli` 安裝 Model Compiler 範例：
 
 ```bash
 sima-cli neat install model-compiler/examples

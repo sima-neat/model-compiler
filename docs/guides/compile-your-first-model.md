@@ -19,7 +19,7 @@ The workflow has four stages:
 ## Prerequisites
 
 - `sima-cli` installed (see the [sima-cli setup guide](https://github.com/sima-neat/sima-cli)).
-- Model Compiler installed in the Neat SDK or on an Ubuntu host. Enter the
+- Model Compiler installed in the Palette SDK or on an Ubuntu host. Enter the
   environment with:
 
 ```bash
@@ -28,7 +28,7 @@ activate-model-compiler
 
 ## Get the example
 
-On the Neat SDK or Ubuntu host where Model Compiler is installed, install the
+On the Palette SDK or Ubuntu host where Model Compiler is installed, install the
 Model Compiler examples with `sima-cli`:
 
 ```bash

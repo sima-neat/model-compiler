@@ -4,7 +4,7 @@ This example shows a ResNet-50 workflow for Model Compiler. It includes a
 reference ONNX application, a model download/export helper, and Model Compiler
 quantization and compilation scripts.
 
-Run the scripts in a Neat SDK or Ubuntu host environment where Model Compiler is
+Run the scripts in a Palette SDK or Ubuntu host environment where Model Compiler is
 installed and activated. Do not install a separate Python requirements file for
 this example; the Model Compiler virtual environment already provides the needed
 dependencies.

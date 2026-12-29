@@ -17,7 +17,7 @@ sidebar_position: 1
 ## Необхідні умови / вимоги.
 
 - `sima-cli` встановлено (див. [інструкцію зі встановлення sima-cli](https://github.com/sima-neat/sima-cli)).
-- Model Compiler встановлено в Neat SDK або на хост-машині Ubuntu. Введіть.
+- Model Compiler встановлено в Palette SDK або на хост-машині Ubuntu. Введіть.
   середовище з:
 
 ```bash
@@ -26,7 +26,7 @@ activate-model-compiler
 
 ## Отримайте приклад.
 
-На хост-системі з встановленою Neat SDK або Ubuntu, де встановлено Model Compiler, встановіть приклади Model Compiler за допомогою `sima-cli`:
+На хост-системі з встановленою Palette SDK або Ubuntu, де встановлено Model Compiler, встановіть приклади Model Compiler за допомогою `sima-cli`:
 
 ```bash
 sima-cli neat install model-compiler/examples
