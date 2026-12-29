@@ -447,3 +447,31 @@ jobs:
       source_branch: ${{ github.ref_name }}
       source_sha: ${{ github.sha }}
       source_run_id: ${{ github.run_id }}
+
+  staging-squashfs:
+    name: Dispatch staging ARM64 SquashFS build
+    needs: [update-amd64-latest, update-arm64-latest]
+    if: github.repository == 'sima-neat/model-compiler' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Create Vulcan workflow dispatch token
+        id: token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.NEAT_RELEASES_APP_ID }}
+          private-key: ${{ secrets.NEAT_RELEASES_APP_PRIVATE_KEY }}
+          owner: sima-neat
+          repositories: vulcan
+          permission-actions: write
+
+      - name: Dispatch Vulcan SquashFS workflow
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          gh workflow run build-model-compiler-artifacts.yml --repo sima-neat/vulcan --ref develop \
+            -f environment=staging -f architecture=arm64 -f build_base_ami=false \
+            -f create_staging_pr=true -f model_compiler_source_ref=develop \
+            -f expected_source_commit="$SOURCE_SHA"
