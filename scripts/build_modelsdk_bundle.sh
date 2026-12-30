@@ -129,7 +129,7 @@ SCRIPT_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if [[ "$BUNDLE_VERSION_EXPLICIT" == "0" ]]; then
   GIT_TAG="$(
     git -C "$SCRIPT_HOME/.." tag --points-at HEAD 2>/dev/null \
-      | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' \
+      | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?$' \
       | sort -V \
       | tail -n1 || true
   )"
