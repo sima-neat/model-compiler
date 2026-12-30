@@ -365,8 +365,8 @@ The installer performs these steps:
    inputs with `--no-index`.
 8. Update shell startup files with the Model Compiler virtual environment
    `PATH`.
-9. Leave the extracted archive available for reuse; remove it manually if it is
-   no longer needed.
+9. Remove the manifest-listed wheels and binary package archives, such as the
+   MLA toolchain zip, from the bundle directory. See "Cleanup Behavior" below.
 
 ## Install Location
 
