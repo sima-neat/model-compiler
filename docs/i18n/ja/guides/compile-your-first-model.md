@@ -199,7 +199,7 @@ python3 compile.py \
   --calib_images ./calib_images \
   --output ./compiled_resnet50
 # optional accuracy check:
-#   --validate golden_retriever_207.jpg --labels imagenet_labels.txt
+#   --validate data/golden_retriever_207.jpg --labels data/imagenet_labels.txt
 ```
 
 ```python
